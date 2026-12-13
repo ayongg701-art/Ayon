@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 — SONIYA HAJONG</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b1120; color: #fff; min-height: 100vh; }
+
+    /* Intro Heart Screen */
+    #introScreen {
+      position: fixed; inset: 0; background: #000; z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 48px 18px 24px;
+    }
+    canvas#heartCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .intro-texts { opacity: 0; transition: opacity 0.9s ease; text-align: center; width: 100%; }
+    .intro-texts.show { opacity: 1; }
+    .top-name {
+      font-size: 26px; font-weight: 900; letter-spacing: 2px;
+      text-shadow: 0 0 18px #ff2a85, 0 0 32px #9b5de5;
+    }
+    .bottom-year {
+      font-size: 24px; font-weight: 800; color: #ffd166; letter-spacing: 2px;
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.9), 0 0 28px #ff2a85;
+    }
+    .bottom-caption {
+      margin-top: 8px; font-size: 14.5px; line-height: 1.5; color: #f8fafc;
+      text-shadow: 0 0 12px rgba(0, 245, 212, 0.55);
+    }
+    .skip-btn {
+      background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+
+    /* Card Maker Screen */
+    #appScreen { max-width: 520px; margin: 0 auto; padding: 16px; display: none; }
+    h1 { font-size: 19px; text-align: center; margin-bottom: 14px; color: #fbbf24; }
+    .tpl-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tpl-btn {
+      padding: 10px 6px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
+      background: #334155; color: #fff;
+    }
+    .tpl-btn.active { background: #fbbf24; color: #0f172a; }
+
+    .card {
+      border-radius: 20px; padding: 22px 18px; text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45); margin-bottom: 16px;
+    }
+    .tpl-1 { background: linear-gradient(135deg, #1a120b, #3c2a21); border: 2.5px solid #fbbf24; color: #fff; }
+    .tpl-2 { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); border: 2px solid #22d3ee; color: #fff; }
+    .tpl-3 { background: linear-gradient(180deg, #fff1eb, #ace0f9); color: #1e293b; }
+    .tpl-4 { background: linear-gradient(135deg, #3b0764, #831843); border: 2px solid #f472b6; color: #fff; }
+
+    .card-title { font-size: 19px; font-weight: 800; margin-bottom: 14px; }
+    .photo-box {
+      width: 124px; height: 124px; margin: 0 auto 12px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.25); border: 3.5px solid #fbbf24;
+    }
+    .circle { border-radius: 50%; }
+    .rounded { border-radius: 16px; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .recipient-txt { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+    .wish-txt { font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+    .sender-txt { font-size: 13px; font-style: italic; opacity: 0.9; }
+
+    .controls { display: flex; flex-direction: column; gap: 10px; }
+    input, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px;
+    }
+    .btn-primary {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-photo { background: #ec4899; color: #fff; }
+    .btn-save { background: #fbbf24; color: #0f172a; }
+  </style>
+</head>
+<body>
+
+  <!-- Intro Heart + Name + 27 Caption -->
+  <div id="introScreen" onclick="openApp()">
+    <canvas id="heartCanvas"></canvas>
+    <div id="topText" class="intro-texts">
+      <div class="top-name">💖 SONIYA HAJONG 💖</div>
+    </div>
+    <div id="bottomText" class="intro-texts">
+      <div class="bottom-year">HAPPY NEW YEAR 2027</div>
+      <div class="bottom-caption">২৭-এর নতুন আলোয় ভরে উঠুক প্রতিটি দিন, নতুন স্বপ্নে রঙিন হোক ২০২৭!</div>
+      <div style="margin-top: 14px;">
+        <button class="skip-btn" type="button" onclick="event.stopPropagation(); openApp();">কার্ড মেকারে যান →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1, 2, 3, 4 Photo Card Maker -->
+  <div id="appScreen">
+    <h1>হ্যাপি নিউ ইয়ার ২০২৭ কার্ড মেকার 💖</h1>
+
+    <div class="tpl-row">
+      <button class="tpl-btn active" onclick="setTemplate(1, this)">টেম্পলেট ১</button>
+      <button class="tpl-btn" onclick="setTemplate(2, this)">টেম্পলেট ২</button>
+      <button class="tpl-btn" onclick="setTemplate(3, this)">টেম্পলেট ৩</button>
+      <button class="tpl-btn" onclick="setTemplate(4, this)">টেম্পলেট ৪</button>
+    </div>
+
+    <div id="cardBox" class="card tpl-1">
+      <div id="cardTitle" class="card-title">💖 HAPPY NEW YEAR 2027 💖</div>
+      <div id="photoBox" class="photo-box circle" onclick="document.getElementById('photoInput').click()">
+        <span id="photoPlaceholder" style="font-size:12px;">ছবি দিন</span>
+        <img id="previewImg" alt="Selected photo" />
+      </div>
+      <div id="recipientView" class="recipient-txt">SONIYA HAJONG</div>
+      <div id="wishView" class="wish-txt">২৭-এর নতুন আলোয় ভরে উঠুক প্রতিটি দিন, নতুন স্বপ্নে রঙিন হোক ২০২৭!</div>
+      <div id="senderView" class="sender-txt">শুভেচ্ছান্তে — আপনার নাম</div>
+    </div>
+
+    <div class="controls">
+      <input id="photoInput" type="file" accept="image/*" style="display:none;" onchange="handlePhoto(event)" />
+      <button class="btn-primary btn-photo" type="button" onclick="document.getElementById('photoInput').click()">
+        যার জন্য উইশ করবেন তার ছবি দিন
+      </button>
+
+      <input id="recipientInput" type="text" value="SONIYA HAJONG" placeholder="যাকে উইশ করছেন তার নাম" oninput="updateCard()" />
+      <textarea id="wishInput" rows="2" placeholder="হ্যাপি নিউ ইয়ার ক্যাপশন" oninput="updateCard()">২৭-এর নতুন আলোয় ভরে উঠুক প্রতিটি দিন, নতুন স্বপ্নে রঙিন হোক ২০২৭!</textarea>
+      <input id="senderInput" type="text" value="আপনার নাম" placeholder="আপনার নাম" oninput="updateCard()" />
+
+      <button class="btn-primary btn-save" type="button" onclick="shareOrDownload()">
+        কার্ডটি শেয়ার / ডাউনলোড করুন
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    const colors = ['#ff2a85', '#00f5d4', '#ffbe0b', '#9b5de5', '#00bbf9', '#ff6b6b', '#ffffff'];
+    let startTime = null;
+    let animId = null;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawHeart(now) {
+      if (!startTime) startTime = now;
+      const elapsed = (now - startTime) / 3800;
+      const progress = Math.min(elapsed, 1);
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 - 10;
+      const scale = Math.min(canvas.width, canvas.height) * 0.011;
+      const morph = Math.min(progress / 0.82, 1);
+      const ease = morph < 0.5 ? 4 * morph * morph * morph : 1 - Math.pow(-2 * morph + 2, 3) / 2;
+      const swirl = (1 - ease) * 3.8;
+      const count = 340;
+
+      for (let i = 0; i < count; i++) {
+        const t = (i / count) * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const radial = 0.25 + 0.75 * ((i * 37) % 100) / 100;
+        const tx = cx + hx * scale * radial;
+        const ty = cy + hy * scale * radial;
+
+        const startR = Math.max(canvas.width, canvas.height) * (0.35 + (i % 7) * 0.08);
+        const ang = t + (i % 5) * 0.4 + swirl;
+        const sx = cx + Math.cos(ang) * startR;
+        const sy = cy + Math.sin(ang) * startR;
+
+        const x = sx + (tx - sx) * ease;
+        const y = sy + (ty - sy) * ease;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 1.5 + (i % 4) * 0.65, 0, Math.PI * 2);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+      }
+
+      if (progress >= 0.68) {
+        document.getElementById('topText').classList.add('show');
+        document.getElementById('bottomText').classList.add('show');
+      }
+
+      if (elapsed < 1.8) {
+        animId = requestAnimationFrame(drawHeart);
+      } else {
+        openApp();
+      }
+    }
+    animId = requestAnimationFrame(drawHeart);
+
+    function openApp() {
+      if (animId) cancelAnimationFrame(animId);
+      document.getElementById('introScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'block';
+    }
+
+    let currentTpl = 1;
+    function setTemplate(n, btn) {
+      currentTpl = n;
+      document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateCard();
+    }
+
+    function handlePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('previewImg');
+        img.src = reader.result;
+        img.style.display = 'block';
+        document.getElementById('photoPlaceholder').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateCard() {
+      const card = document.getElementById('cardBox');
+      const photoBox = document.getElementById('photoBox');
+      const title = document.getElementById('cardTitle');
+      const recipient = document.getElementById('recipientInput').value || 'SONIYA HAJONG';
+      const wish = document.getElementById('wishInput').value || '';
+      const sender = document.getElementById('senderInput').value || 'আপনার নাম';
+
+      card.className = 'card tpl-' + currentTpl;
+      photoBox.className = 'photo-box ' + (currentTpl === 1 || currentTpl === 3 ? 'circle' : 'rounded');
+
+      if (currentTpl === 1) {
+        title.textContent = '💖 HAPPY NEW YEAR 2027 💖';
+        photoBox.style.borderColor = '#fbbf24';
+        document.getElementById('recipientView').textContent = recipient;
+        document.getElementById('senderView').textContent = 'শুভেচ্ছান্তে — ' + sender;
+      } else if (currentTpl === 2) {
+        title.textContent = '🎆 HAPPY NEW YEAR 2027 🎆';
+        photoBox.style.borderColor = '#22d3ee';
+        document.getElementById('recipientView').textContent = 'For ' + recipient;
+        document.getElementById('senderView').textContent = 'From: ' + sender;
+      } else if (currentTpl === 3) {
+        title.textContent = '🌸 হ্যাপি নিউ ইয়ার ২০২৭ 🌸';
+        photoBox.style.borderColor = '#881337';
+        document.getElementById('recipientView').textContent = recipient;
+        document.getElementById('senderView').textContent = 'বিনীত — ' + sender;
+      } else {
+        title.textContent = '🎉 NEW YEAR 2027 💖';
+        photoBox.style.borderColor = '#f472b6';
+        document.getElementById('recipientView').textContent = recipient;
+        document.getElementById('senderView').textContent = 'Sent with ❤️ by ' + sender;
+      }
+
+      document.getElementById('wishView').textContent = wish;
+    }
+
+    async function shareOrDownload() {
+      const shareText = `Happy New Year 2027 — ${document.getElementById('recipientInput').value}\n${document.getElementById('wishInput').value}\n— ${document.getElementById('senderInput').value}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Happy New Year 2027', text: shareText, url: window.location.href });
+          return;
+        } catch (_) {}
+      }
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText);
+        alert('শুভেচ্ছা ক্যাপশন কপি হয়েছে! স্ক্রিনশট নিয়ে কার্ডটি শেয়ার করতে পারেন।');
+      }
+    }
+    updateCard();
+  </script>
+</body>
+</html>
